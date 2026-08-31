@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ControlOC: prototipo académico para el control de órdenes de compra en obras." />
+  <title>ControlOC | ERP Construcción</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">EC</span><div><strong>ERP Constructora</strong><small>Control de gestión</small></div></div>
+      <nav>
+        <p class="nav-label">INICIO</p>
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Panel general</button>
+        <p class="nav-label">ABASTECIMIENTO</p>
+        <button class="nav-item" data-view="orders"><span>▤</span> Órdenes de compra</button>
+        <button class="nav-item" data-view="reports"><span>◫</span> Informes</button>
+        <p class="nav-label">CONTROL</p>
+        <button class="nav-item" data-view="budget"><span>◩</span> Presupuesto</button>
+        <button class="nav-item" data-view="inventory"><span>▣</span> Inventario</button>
+      </nav>
+      <div class="sidebar-footer"><i></i> Prototipo conectado</div>
+    </aside>
+
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Abrir menú">☰</button>
+      <div><span class="crumb">ControlOC</span><strong id="viewTitle">Panel general</strong></div>
+      <div class="top-actions"><span class="demo-badge">DEMO ACADÉMICA</span><span class="avatar">FS</span></div>
+    </header>
+
+    <main class="main">
+      <section class="view active" id="dashboard">
+        <div class="page-heading"><div><p class="eyebrow">CONTROL PRESUPUESTARIO</p><h1>Panel general</h1><p>Visión resumida de compras, presupuesto y alertas de la obra seleccionada.</p></div><button class="primary open-order">Nueva orden</button></div>
+        <div class="metrics">
+          <article class="metric cyan"><span>Órdenes registradas</span><strong id="metricOrders">3</strong><small>Historial disponible</small></article>
+          <article class="metric blue"><span>Monto comprometido</span><strong id="metricAmount">$25.520.000</strong><small>Compras demostrativas</small></article>
+          <article class="metric amber"><span>Pendientes</span><strong id="metricPending">1</strong><small>Requieren aprobación</small></article>
+          <article class="metric green"><span>Saldo de partida</span><strong>740 un</strong><small>Tubería PVC 110 mm</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel wide"><div class="panel-title"><h2>Órdenes recientes</h2><button class="link-button" data-view-link="orders">Ver todas</button></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Proveedor</th><th>Obra</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="recentOrders"></tbody></table></div></article>
+          <article class="panel"><div class="panel-title"><h2>Presupuesto vs. comprado</h2></div><div class="budget-ring"><div class="ring"><span>72%</span><small>comprado</small></div><div class="legend"><p><i class="l-budget"></i>Presupuestado <b>2.640 un</b></p><p><i class="l-buy"></i>Comprado <b>1.900 un</b></p><p><i class="l-free"></i>Disponible <b>740 un</b></p></div></div></article>
+          <article class="panel"><div class="panel-title"><h2>Alertas activas</h2></div><div class="alerts"><p><b>!</b><span><strong>1 orden pendiente</strong><small>Requiere revisión presupuestaria</small></span></p><p><b>!</b><span><strong>2 materiales críticos</strong><small>Stock bajo el mínimo definido</small></span></p></div></article>
+          <article class="panel wide"><div class="panel-title"><h2>Consumo por partida</h2></div><div class="bars"><p><span>Tubería PVC 110 mm</span><i><b style="width:72%"></b></i><strong>72%</strong></p><p><span>Hormigón H-25</span><i><b style="width:61%"></b></i><strong>61%</strong></p><p><span>Cemento alta resistencia</span><i><b class="warning" style="width:88%"></b></i><strong>88%</strong></p></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="orders">
+        <div class="page-heading"><div><p class="eyebrow">ABASTECIMIENTO</p><h1>Órdenes de compra</h1><p>Registro, validación y monitoreo de compras vinculadas al presupuesto.</p></div><button class="primary open-order">Nueva orden</button></div>
+        <div class="metrics compact"><article class="metric cyan"><span>Órdenes</span><strong id="orderCount">3</strong><small>Total registrado</small></article><article class="metric amber"><span>Pendientes</span><strong id="pendingCount">1</strong><small>Aprobación especial</small></article><article class="metric green"><span>Saldo disponible</span><strong>740 un</strong><small>Partida 03.02</small></article></div>
+        <article class="panel"><div class="panel-title"><h2>Historial de órdenes</h2><div class="filters"><input id="search" placeholder="Buscar orden o proveedor"/><select id="statusFilter"><option value="">Todos los estados</option><option>Emitida</option><option>Pendiente</option><option>Recibida</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Fecha</th><th>Obra</th><th>Proveedor</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="reports"><div class="page-heading"><div><p class="eyebrow">ANÁLISIS</p><h1>Informe de compras y desviaciones</h1><p>Indicadores demostrativos para apoyar decisiones de control.</p></div><button class="secondary" id="exportButton">Exportar resumen</button></div><div class="metrics"><article class="metric blue"><span>Presupuesto obra</span><strong>$1.480 MM</strong><small>APR Antihuala</small></article><article class="metric cyan"><span>Compras acumuladas</span><strong>$814 MM</strong><small>55% ejecutado</small></article><article class="metric amber"><span>Partidas en riesgo</span><strong>2</strong><small>Sobre 85% de uso</small></article><article class="metric green"><span>Órdenes conformes</span><strong>92%</strong><small>Sin observaciones</small></article></div><article class="panel"><div class="panel-title"><h2>Desviaciones por partida</h2></div><div class="table-wrap"><table><thead><tr><th>Partida</th><th>Presupuestado</th><th>Comprado</th><th>Disponible</th><th>Condición</th></tr></thead><tbody><tr><td>03.02 · Tubería PVC 110 mm</td><td>2.640 un</td><td>1.900 un</td><td>740 un</td><td><span class="status issued">Controlada</span></td></tr><tr><td>04.01 · Cemento alta resistencia</td><td>1.800 sacos</td><td>1.584 sacos</td><td>216 sacos</td><td><span class="status pending">En riesgo</span></td></tr><tr><td>02.03 · Excavación terreno normal</td><td>840 m³</td><td>546 m³</td><td>294 m³</td><td><span class="status received">Normal</span></td></tr></tbody></table></div></article></section>
+
+      <section class="view" id="budget"><div class="page-heading"><div><p class="eyebrow">CONTROL</p><h1>Presupuesto de materiales</h1><p>Comparación entre cantidades presupuestadas, compradas y disponibles.</p></div></div><article class="panel"><div class="table-wrap"><table><thead><tr><th>Código</th><th>Partida</th><th>Unidad</th><th>Presupuestado</th><th>Comprado</th><th>Saldo</th></tr></thead><tbody><tr><td>03.02</td><td>Tubería PVC 110 mm</td><td>UN</td><td>2.640</td><td>1.900</td><td>740</td></tr><tr><td>04.01</td><td>Hormigón H-25</td><td>M³</td><td>180</td><td>110</td><td>70</td></tr><tr><td>04.02</td><td>Cemento alta resistencia</td><td>SACO</td><td>1.800</td><td>1.584</td><td>216</td></tr></tbody></table></div></article></section>
+
+      <section class="view" id="inventory"><div class="page-heading"><div><p class="eyebrow">BODEGA</p><h1>Inventario</h1><p>Existencias demostrativas calculadas desde movimientos confirmados.</p></div></div><div class="metrics compact"><article class="metric blue"><span>Ítems</span><strong>184</strong><small>Con existencia</small></article><article class="metric amber"><span>Stock crítico</span><strong>2</strong><small>Bajo mínimo</small></article><article class="metric green"><span>Movimientos hoy</span><strong>7</strong><small>Confirmados</small></article></div><article class="panel"><div class="table-wrap"><table><thead><tr><th>Material</th><th>Unidad</th><th>Disponible</th><th>Mínimo</th><th>Estado</th></tr></thead><tbody><tr><td>Cemento alta resistencia</td><td>Sacos</td><td>42</td><td>60</td><td><span class="status danger">Crítico</span></td></tr><tr><td>Tubería PVC 110 mm</td><td>Unidades</td><td>128</td><td>80</td><td><span class="status received">Operativo</span></td></tr><tr><td>Malla ACMA C-139</td><td>Paneles</td><td>14</td><td>20</td><td><span class="status danger">Crítico</span></td></tr></tbody></table></div></article></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><div><p class="eyebrow">NUEVA COMPRA</p><h2 id="modalTitle">Registrar orden de compra</h2></div><button id="closeModal" aria-label="Cerrar">×</button></div>
+      <form id="orderForm">
+        <div class="form-grid"><label>Obra<select id="project"><option>APR Antihuala</option><option>Matapolvo Itata</option></select></label><label>Partida presupuestaria<select id="budgetItem"><option>03.02 · Tubería PVC 110 mm</option></select></label><label>Material<input id="material" value="Tubería PVC 110 mm" required /></label><label>Proveedor<input id="supplier" placeholder="Ej.: Ferretería Técnica Sur" required /></label><label>Cantidad solicitada<input id="quantity" type="number" min="1" required /></label><label>Precio unitario (CLP)<input id="unitPrice" type="number" min="1" required /></label><label>Cotizaciones adjuntas<select id="quotations"><option value="0">Ninguna</option><option value="1">1 cotización</option><option value="2">2 cotizaciones</option><option value="3" selected>3 cotizaciones</option></select></label></div>
+        <div class="validation-summary"><div><span>Presupuestado</span><strong>2.640 un</strong></div><div><span>Ya comprado</span><strong>1.900 un</strong></div><div><span>Saldo disponible</span><strong>740 un</strong></div><div><span>Nueva solicitud</span><strong id="requested">0 un</strong></div><div><span>Monto orden</span><strong id="orderTotal">$0</strong></div></div>
+        <div class="form-alert hidden" id="quotationAlert">Debes adjuntar al menos tres cotizaciones antes de enviar la orden.</div>
+        <div class="overconsumption hidden" id="overconsumption"><strong>Alerta de sobreconsumo</strong><p id="overText"></p><label>Justificación del sobreconsumo<textarea id="justification" placeholder="Explique la causa y la necesidad de la compra..."></textarea></label></div>
+        <div class="modal-actions"><button type="button" class="secondary" id="cancelOrder">Cancelar</button><button type="submit" class="primary" id="submitOrder">Registrar orden</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
