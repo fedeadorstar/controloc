@@ -83,6 +83,7 @@ function migrateOrders(source){
     else if(copy.status==='Emitida'&&!copy.decision&&!!(copy.decisionDate||copy.decisionNote)){copy.decision='Aprobada';changed=true}
     else if(copy.status==='Emitida'&&copy.decision!=='Aprobada'){copy.status='Pendiente';copy.decision=null;changed=true}
     if(!Object.hasOwn(copy,'decision')){copy.decision=null;changed=true}
+    if(typeof copy.quotationIncomplete!=='boolean'){copy.quotationIncomplete=Number(copy.quotationCount||0)<3;changed=true}
     return copy
   })
   return {migrated,changed}
@@ -152,7 +153,7 @@ function render(){
   renderApprovals()
 }
 
-function declaredQuotationCount(order){return Number(order.quotationCount??order.quotes??0)}
+function declaredQuotationCount(order){return Number(order.quotationCount||0)}
 function renderApprovals(){
   const pending=orders.filter(order=>order.status==='Pendiente')
   const approved=orders.filter(order=>order.decision==='Aprobada')
@@ -172,7 +173,7 @@ function renderApprovals(){
     detail.dataset.orderId=order.id
     const declared=declaredQuotationCount(order)
     const quotationLabel=order.quotationCount?`${order.quotationCount} PDF`:`${declared} declaradas`
-    detail.innerHTML=`<div class="approval-head"><div><p class="eyebrow">REVISIÓN DE SOLICITUD</p><h2>${safe(order.id)}</h2></div><span class="status pending">Pendiente</span></div><div class="approval-data"><div><span>Obra</span><strong>${safe(order.project)}</strong></div><div><span>Proveedor</span><strong>${safe(order.supplier)}</strong></div><div><span>Material</span><strong>${safe(order.material||'Compra general')}</strong></div><div><span>Cantidad</span><strong>${safe(order.quantity||'-')} un</strong></div><div><span>Monto</span><strong>${money(order.amount)}</strong></div><div><span>Cotizaciones</span><strong>${safe(quotationLabel)}</strong></div></div><div class="approval-reason"><span>${order.overconsumption?'Advertencia de sobreconsumo':'Control presupuestario'}</span><p>${safe(order.overconsumption?order.justification:'Compra dentro del presupuesto')}</p></div><div class="quotation-review" id="quotationReview"><p>Cargando información de cotizaciones…</p></div><label class="decision-note">Observación de la decisión<textarea id="decisionNote" placeholder="Ingrese un comentario para aprobar o rechazar..."></textarea></label><p class="quotation-pending" id="quotationReviewStatus">Debe revisar las cotizaciones antes de aprobar.</p><div class="approval-actions"><button class="secondary reject-order" data-decision-id="${safe(order.id)}">Rechazar</button><button class="primary approve-order" data-decision-id="${safe(order.id)}" disabled>Aprobar orden</button></div>`
+    detail.innerHTML=`<div class="approval-head"><div><p class="eyebrow">REVISIÓN DE SOLICITUD</p><h2>${safe(order.id)}</h2></div><span class="status pending">Pendiente</span></div><div class="approval-data"><div><span>Obra</span><strong>${safe(order.project)}</strong></div><div><span>Proveedor</span><strong>${safe(order.supplier)}</strong></div><div><span>Material</span><strong>${safe(order.material||'Compra general')}</strong></div><div><span>Cantidad</span><strong>${safe(order.quantity||'-')} un</strong></div><div><span>Monto</span><strong>${money(order.amount)}</strong></div><div><span>Cotizaciones</span><strong>${safe(quotationLabel)}</strong></div></div><div class="approval-reason"><span>${order.overconsumption?'Advertencia de sobreconsumo':'Control presupuestario'}</span><p>${safe(order.overconsumption?order.justification:'Compra dentro del presupuesto')}</p></div><div class="quotation-review" id="quotationReview"><p>Cargando información de cotizaciones…</p></div><label class="decision-note">Observación de la decisión<textarea id="decisionNote" placeholder="Ingrese un comentario para aprobar o rechazar..."></textarea></label><p class="quotation-pending" id="quotationReviewStatus">Las cotizaciones pueden revisarse antes de decidir.</p><div class="approval-actions"><button class="secondary reject-order" data-decision-id="${safe(order.id)}">Rechazar</button><button class="primary approve-order" data-decision-id="${safe(order.id)}">Aprobar orden</button></div>`
     detail.querySelector('.approve-order').addEventListener('click',()=>decide(order.id,'Aprobada'))
     detail.querySelector('.reject-order').addEventListener('click',()=>decide(order.id,'Rechazada'))
     loadQuotationReview(order.id)
@@ -189,23 +190,27 @@ async function loadQuotationReview(orderId){
     const detail=document.getElementById('approvalDetail')
     if(detail.dataset.orderId!==orderId)return
     const review=document.getElementById('quotationReview')
-    const approve=detail.querySelector('.approve-order')
     const reviewStatus=document.getElementById('quotationReviewStatus')
+    const ids=quotations.map(file=>file.id)
+    const incomplete=quotations.length<3
+    if(order.quotationCount!==quotations.length||order.quotationIncomplete!==incomplete||JSON.stringify(order.quotationIds||[])!==JSON.stringify(ids)){
+      order.quotationCount=quotations.length;order.quotationIds=ids;order.quotationIncomplete=incomplete;persist()
+    }
     if(quotations.length){
-      review.classList.remove('unavailable')
-      review.innerHTML=`<div><h3>Cotizaciones adjuntas</h3><strong>${quotations.length} PDF</strong></div><ul>${quotations.map(file=>`<li>${safe(file.name)}</li>`).join('')}</ul><button type="button" class="primary view-quotations">Ver cotizaciones (${quotations.length})</button>`
+      const complete=quotations.length>=3
+      review.className=`quotation-review ${complete?'complete':'incomplete'}`
+      const supportText=complete?`Respaldo completo · ${quotations.length} cotizaciones adjuntas`:`Respaldo incompleto · solo ${quotations.length} de 3 cotizaciones recomendadas`
+      review.innerHTML=`<div><h3>Respaldo de cotizaciones</h3><strong>${supportText}</strong></div><ul>${quotations.map(file=>`<li>${safe(file.name)}</li>`).join('')}</ul><div class="quotation-review-actions"><button type="button" class="primary view-quotations">Ver cotizaciones (${quotations.length})</button>${complete?'':'<button type="button" class="secondary attach-missing">Adjuntar más cotizaciones</button>'}</div>`
       review.querySelector('.view-quotations').addEventListener('click',()=>openQuotationViewer(orderId))
+      review.querySelector('.attach-missing')?.addEventListener('click',()=>openMissingQuotationModal(orderId))
       const reviewed=reviewedOrders.has(orderId)
-      approve.disabled=!reviewed
-      reviewStatus.textContent=reviewed?'Cotizaciones revisadas':'Debe revisar las cotizaciones antes de aprobar.'
+      reviewStatus.textContent=reviewed?'Cotizaciones revisadas':'Cotizaciones disponibles para revisión.'
       reviewStatus.className=reviewed?'quotation-reviewed':'quotation-pending'
     }else{
-      const declared=declaredQuotationCount(order)
       review.classList.add('unavailable')
-      review.innerHTML=`<div><h3>Cotizaciones adjuntas</h3><strong>Cotizaciones no disponibles</strong></div><p>${declared?`${declared} cotizaciones declaradas. `:''}PDF no disponibles.</p><button type="button" class="secondary attach-missing">Adjuntar cotizaciones faltantes</button>`
+      review.innerHTML=`<div><h3>Respaldo de cotizaciones</h3><strong>Sin cotizaciones adjuntas</strong></div><p>La orden puede aprobarse o rechazarse bajo responsabilidad del encargado.</p><button type="button" class="secondary attach-missing">Adjuntar cotizaciones</button>`
       review.querySelector('.attach-missing').addEventListener('click',()=>openMissingQuotationModal(orderId))
-      approve.disabled=true
-      reviewStatus.textContent='Debe incorporar y revisar cotizaciones PDF antes de aprobar.'
+      reviewStatus.textContent='Orden sin respaldo de cotizaciones.'
       reviewStatus.className='quotation-pending'
     }
   }catch{
@@ -217,12 +222,18 @@ async function loadQuotationReview(orderId){
   }
 }
 
-function decide(id,decision){
+async function decide(id,decision){
   const note=document.getElementById('decisionNote').value.trim()
   if(decision==='Rechazada'&&note.length<5){showToast('Ingrese una observación de al menos cinco caracteres antes de rechazar la orden.',true);return}
-  if(decision==='Aprobada'&&!reviewedOrders.has(id)){showToast('Debe revisar las cotizaciones antes de aprobar.',true);return}
   const order=orders.find(item=>item.id===id&&item.status==='Pendiente')
   if(!order)return
+  if(decision==='Aprobada'){
+    try{
+      const quotations=await getQuotationsByOrder(id)
+      order.quotationCount=quotations.length;order.quotationIds=quotations.map(file=>file.id);order.quotationIncomplete=quotations.length<3
+      if(order.quotationIncomplete&&!window.confirm('Esta orden tiene menos de 3 cotizaciones. ¿Desea aprobarla de todas formas?')){persist();renderApprovals();return}
+    }catch{showToast('No fue posible verificar las cotizaciones antes de aprobar.',true);return}
+  }
   order.status=decision==='Aprobada'?'Emitida':'Rechazada'
   order.decision=decision
   order.decisionNote=note
@@ -261,7 +272,7 @@ function validateIncomingFiles(incoming,current=[],existing=[]){
 
 function renderFileSelection(files,list,count,error,removeHandler,totalOffset=0){
   const total=files.length+totalOffset
-  count.textContent=total>=3?`${total} cotizaciones adjuntas`:`${total} de 3 cotizaciones requeridas`
+  count.textContent=total===0?'0 cotizaciones adjuntas · faltan 3 recomendadas':total===1?'1 cotización adjunta · faltan 2 recomendadas':total===2?'2 cotizaciones adjuntas · falta 1 recomendada':`${total} cotizaciones adjuntas · respaldo completo`
   count.classList.toggle('complete',total>=3)
   list.innerHTML=files.map((file,index)=>`<div class="quotation-file"><span class="pdf-icon">PDF</span><span><strong>${safe(file.name)}</strong><small>${megabytes(file.size)}</small></span><button type="button" data-remove-file="${index}" aria-label="Quitar ${safe(file.name)}">×</button></div>`).join('')
   list.querySelectorAll('[data-remove-file]').forEach(button=>button.addEventListener('click',()=>removeHandler(Number(button.dataset.removeFile))))
@@ -319,16 +330,16 @@ function validate(){
   const quantity=Number(qty.value)||0
   const total=quantity*(Number(price.value)||0)
   const excess=quantity>740
-  const missing=selectedFiles.length<3
+  const incomplete=selectedFiles.length<3
+  const requiredInvalid=!document.getElementById('supplier').value.trim()||quantity<1||Number(price.value)<1
   document.getElementById('requested').textContent=`${quantity} un`
   document.getElementById('requested').style.color=excess?'var(--red)':''
   document.getElementById('orderTotal').textContent=money(total)
-  quotationAlert.textContent=`Faltan ${Math.max(0,3-selectedFiles.length)} cotizaciones PDF para registrar la orden.`
-  quotationAlert.classList.toggle('hidden',!missing)
+  quotationAlert.classList.toggle('hidden',!incomplete)
   document.getElementById('overconsumption').classList.toggle('hidden',!excess)
   document.getElementById('overText').textContent=`La solicitud supera el saldo disponible en ${Math.max(0,quantity-740)} unidades. Para continuar debe ingresar una justificación.`
   submit.textContent=excess?'Solicitar aprobación':'Registrar orden'
-  submit.disabled=missing||(excess&&justification.value.trim().length<10)
+  submit.disabled=requiredInvalid||(excess&&justification.value.trim().length<10)
 }
 
 function resetOrderForm(){
@@ -344,7 +355,7 @@ document.querySelectorAll('.open-order').forEach(button=>button.addEventListener
 document.getElementById('closeModal').addEventListener('click',closeModal)
 document.getElementById('cancelOrder').addEventListener('click',closeModal)
 modal.addEventListener('click',event=>{if(event.target===modal)closeModal()})
-;[qty,price,justification].forEach(element=>element.addEventListener('input',validate))
+;[document.getElementById('supplier'),qty,price,justification].forEach(element=>element.addEventListener('input',validate))
 
 function createQuotationRecord(orderId,file){
   const suffix=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`
@@ -364,7 +375,7 @@ form.addEventListener('submit',async event=>{
   const savedIds=[]
   try{
     for(const record of records){await saveQuotation(record);savedIds.push(record.id)}
-    const newOrder={id:orderId,date:new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short'}),project:document.getElementById('project').value,supplier:document.getElementById('supplier').value,material:document.getElementById('material').value,quantity,amount:quantity*Number(price.value),status:'Pendiente',decision:null,quotationCount:records.length,quotationIds:savedIds,justification:justification.value.trim(),overconsumption:excess}
+    const newOrder={id:orderId,date:new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short'}),project:document.getElementById('project').value,supplier:document.getElementById('supplier').value,material:document.getElementById('material').value,quantity,amount:quantity*Number(price.value),status:'Pendiente',decision:null,quotationCount:records.length,quotationIds:savedIds,quotationIncomplete:records.length<3,justification:justification.value.trim(),overconsumption:excess}
     orders.unshift(newOrder)
     if(!persist()){
       orders=orders.filter(order=>order.id!==orderId)
@@ -389,7 +400,7 @@ const saveMissingButton=document.getElementById('saveMissingQuotations')
 
 function renderMissingFiles(){
   renderFileSelection(attachmentFiles,missingList,missingCount,missingError,index=>{attachmentFiles.splice(index,1);showFileErrors(missingError,[]);renderMissingFiles()},attachmentExisting.length)
-  saveMissingButton.disabled=attachmentExisting.length+attachmentFiles.length<3||attachmentFiles.length===0
+  saveMissingButton.disabled=attachmentFiles.length===0
 }
 function addMissingFiles(files){
   const result=validateIncomingFiles(files,attachmentFiles,attachmentExisting)
@@ -413,22 +424,23 @@ attachModal.addEventListener('click',event=>{if(event.target===attachModal)close
 
 saveMissingButton.addEventListener('click',async()=>{
   const order=orders.find(item=>item.id===attachmentTargetOrderId)
-  if(!order||attachmentExisting.length+attachmentFiles.length<3)return
+  if(!order||attachmentFiles.length===0)return
   const records=attachmentFiles.map(file=>createQuotationRecord(order.id,file))
   const savedIds=[]
   const previousCount=order.quotationCount
   const previousIds=order.quotationIds
+  const previousIncomplete=order.quotationIncomplete
   saveMissingButton.disabled=true;saveMissingButton.textContent='Guardando…'
   try{
     for(const record of records){await saveQuotation(record);savedIds.push(record.id)}
     const allIds=[...attachmentExisting.map(file=>file.id),...savedIds]
-    order.quotationCount=allIds.length;order.quotationIds=allIds
+    order.quotationCount=allIds.length;order.quotationIds=allIds;order.quotationIncomplete=allIds.length<3
     if(!persist()){
-      order.quotationCount=previousCount;order.quotationIds=previousIds
+      order.quotationCount=previousCount;order.quotationIds=previousIds;order.quotationIncomplete=previousIncomplete
       await Promise.allSettled(savedIds.map(deleteQuotation));return
     }
     closeMissingQuotationModal();renderApprovals()
-    showToast(`${records.length} cotizaciones incorporadas a ${order.id}.`)
+    showToast(`${records.length} ${records.length===1?'cotización incorporada':'cotizaciones incorporadas'} a ${order.id}.`)
   }catch{
     await Promise.allSettled(savedIds.map(deleteQuotation))
     showFileErrors(missingError,['No fue posible guardar las cotizaciones. No se conservaron archivos parciales.'])

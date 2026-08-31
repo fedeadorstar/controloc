@@ -92,13 +92,13 @@
         <div class="form-grid"><label>Obra<select id="project"><option>APR Antihuala</option><option>Matapolvo Itata</option></select></label><label>Partida presupuestaria<select id="budgetItem"><option>03.02 · Tubería PVC 110 mm</option></select></label><label>Material<input id="material" value="Tubería PVC 110 mm" required /></label><label>Proveedor<input id="supplier" placeholder="Ej.: Ferretería Técnica Sur" required /></label><label>Cantidad solicitada<input id="quantity" type="number" min="1" required /></label><label>Precio unitario (CLP)<input id="unitPrice" type="number" min="1" required /></label></div>
         <div class="quotation-upload" id="quotationUpload" tabindex="0" role="button" aria-controls="quotationFiles">
           <input class="file-input-accessible" id="quotationFiles" type="file" accept="application/pdf,.pdf" multiple />
-          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones para continuar</p><label for="quotationFiles" id="selectQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Se recomiendan 3 cotizaciones para respaldar la compra</p><label for="quotationFiles" id="selectQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
         </div>
-        <div class="quotation-count" id="quotationCount">0 de 3 cotizaciones requeridas</div>
+        <div class="quotation-count" id="quotationCount">0 cotizaciones adjuntas · faltan 3 recomendadas</div>
         <div class="quotation-error hidden" id="quotationError" role="alert"></div>
         <div class="quotation-file-list" id="quotationFileList"></div>
         <div class="validation-summary"><div><span>Presupuestado</span><strong>2.640 un</strong></div><div><span>Ya comprado</span><strong>1.900 un</strong></div><div><span>Saldo disponible</span><strong>740 un</strong></div><div><span>Nueva solicitud</span><strong id="requested">0 un</strong></div><div><span>Monto orden</span><strong id="orderTotal">$0</strong></div></div>
-        <div class="form-alert hidden" id="quotationAlert">Debes adjuntar al menos tres cotizaciones antes de enviar la orden.</div>
+        <div class="form-alert quotation-warning" id="quotationAlert">La orden tiene menos de 3 cotizaciones. Podrá registrarse, pero quedará observada para revisión del encargado.</div>
         <div class="overconsumption hidden" id="overconsumption"><strong>Alerta de sobreconsumo</strong><p id="overText"></p><label>Justificación del sobreconsumo<textarea id="justification" placeholder="Explique la causa y la necesidad de la compra..."></textarea></label></div>
         <div class="modal-actions"><button type="button" class="secondary" id="cancelOrder">Cancelar</button><button type="submit" class="primary" id="submitOrder">Registrar orden</button></div>
       </form>
@@ -111,9 +111,9 @@
         <p id="attachQuotationOrder"></p>
         <div class="quotation-upload" id="missingQuotationUpload" tabindex="0" role="button" aria-controls="missingQuotationFiles">
           <input class="file-input-accessible" id="missingQuotationFiles" type="file" accept="application/pdf,.pdf" multiple />
-          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones reales para habilitar la revisión</p><label for="missingQuotationFiles" id="selectMissingQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Se recomiendan 3 cotizaciones para respaldar la compra</p><label for="missingQuotationFiles" id="selectMissingQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
         </div>
-        <div class="quotation-count" id="missingQuotationCount">0 de 3 cotizaciones requeridas</div>
+        <div class="quotation-count" id="missingQuotationCount">0 cotizaciones adjuntas · faltan 3 recomendadas</div>
         <div class="quotation-error hidden" id="missingQuotationError" role="alert"></div>
         <div class="quotation-file-list" id="missingQuotationFileList"></div>
         <div class="modal-actions"><button type="button" class="secondary" id="cancelAttachQuotation">Cancelar</button><button type="button" class="primary" id="saveMissingQuotations" disabled>Guardar cotizaciones</button></div>
