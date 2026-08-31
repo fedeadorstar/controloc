@@ -89,12 +89,48 @@
     <div class="modal">
       <div class="modal-head"><div><p class="eyebrow">NUEVA COMPRA</p><h2 id="modalTitle">Registrar orden de compra</h2></div><button id="closeModal" aria-label="Cerrar">×</button></div>
       <form id="orderForm">
-        <div class="form-grid"><label>Obra<select id="project"><option>APR Antihuala</option><option>Matapolvo Itata</option></select></label><label>Partida presupuestaria<select id="budgetItem"><option>03.02 · Tubería PVC 110 mm</option></select></label><label>Material<input id="material" value="Tubería PVC 110 mm" required /></label><label>Proveedor<input id="supplier" placeholder="Ej.: Ferretería Técnica Sur" required /></label><label>Cantidad solicitada<input id="quantity" type="number" min="1" required /></label><label>Precio unitario (CLP)<input id="unitPrice" type="number" min="1" required /></label><label>Cotizaciones adjuntas<select id="quotations"><option value="0">Ninguna</option><option value="1">1 cotización</option><option value="2">2 cotizaciones</option><option value="3" selected>3 cotizaciones</option></select></label></div>
+        <div class="form-grid"><label>Obra<select id="project"><option>APR Antihuala</option><option>Matapolvo Itata</option></select></label><label>Partida presupuestaria<select id="budgetItem"><option>03.02 · Tubería PVC 110 mm</option></select></label><label>Material<input id="material" value="Tubería PVC 110 mm" required /></label><label>Proveedor<input id="supplier" placeholder="Ej.: Ferretería Técnica Sur" required /></label><label>Cantidad solicitada<input id="quantity" type="number" min="1" required /></label><label>Precio unitario (CLP)<input id="unitPrice" type="number" min="1" required /></label></div>
+        <div class="quotation-upload" id="quotationUpload" tabindex="0" role="button" aria-controls="quotationFiles">
+          <input class="hidden" id="quotationFiles" type="file" accept="application/pdf,.pdf" multiple />
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones para continuar</p><button type="button" class="link-button" id="selectQuotationFiles">Seleccionar archivos</button></div>
+        </div>
+        <div class="quotation-count" id="quotationCount">0 de 3 cotizaciones requeridas</div>
+        <div class="quotation-error hidden" id="quotationError" role="alert"></div>
+        <div class="quotation-file-list" id="quotationFileList"></div>
         <div class="validation-summary"><div><span>Presupuestado</span><strong>2.640 un</strong></div><div><span>Ya comprado</span><strong>1.900 un</strong></div><div><span>Saldo disponible</span><strong>740 un</strong></div><div><span>Nueva solicitud</span><strong id="requested">0 un</strong></div><div><span>Monto orden</span><strong id="orderTotal">$0</strong></div></div>
         <div class="form-alert hidden" id="quotationAlert">Debes adjuntar al menos tres cotizaciones antes de enviar la orden.</div>
         <div class="overconsumption hidden" id="overconsumption"><strong>Alerta de sobreconsumo</strong><p id="overText"></p><label>Justificación del sobreconsumo<textarea id="justification" placeholder="Explique la causa y la necesidad de la compra..."></textarea></label></div>
         <div class="modal-actions"><button type="button" class="secondary" id="cancelOrder">Cancelar</button><button type="submit" class="primary" id="submitOrder">Registrar orden</button></div>
       </form>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="attachQuotationModal" role="dialog" aria-modal="true" aria-labelledby="attachQuotationTitle">
+    <div class="modal attachment-modal">
+      <div class="modal-head"><div><p class="eyebrow">ARCHIVOS FALTANTES</p><h2 id="attachQuotationTitle">Adjuntar cotizaciones</h2></div><button id="closeAttachQuotation" aria-label="Cerrar">×</button></div>
+      <div class="attachment-body">
+        <p id="attachQuotationOrder"></p>
+        <div class="quotation-upload" id="missingQuotationUpload" tabindex="0" role="button" aria-controls="missingQuotationFiles">
+          <input class="hidden" id="missingQuotationFiles" type="file" accept="application/pdf,.pdf" multiple />
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones reales para habilitar la revisión</p><button type="button" class="link-button" id="selectMissingQuotationFiles">Seleccionar archivos</button></div>
+        </div>
+        <div class="quotation-count" id="missingQuotationCount">0 de 3 cotizaciones requeridas</div>
+        <div class="quotation-error hidden" id="missingQuotationError" role="alert"></div>
+        <div class="quotation-file-list" id="missingQuotationFileList"></div>
+        <div class="modal-actions"><button type="button" class="secondary" id="cancelAttachQuotation">Cancelar</button><button type="button" class="primary" id="saveMissingQuotations" disabled>Guardar cotizaciones</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="quotationModal" role="dialog" aria-modal="true" aria-labelledby="quotationModalTitle">
+    <div class="quotation-modal">
+      <div class="modal-head"><div><p class="eyebrow">REVISIÓN DOCUMENTAL</p><h2 id="quotationModalTitle">Cotizaciones</h2></div><button id="closeQuotationModal" aria-label="Cerrar">×</button></div>
+      <div class="quotation-modal-body">
+        <aside class="quotation-sidebar"><strong>Archivos adjuntos</strong><div id="quotationSidebarList"></div></aside>
+        <section class="quotation-viewer">
+          <div class="quotation-toolbar"><div><strong id="activeQuotationName">Cargando cotizaciones…</strong><span id="activeQuotationPosition"></span></div><div><button type="button" class="secondary" id="openQuotationTab">Abrir en nueva pestaña</button><button type="button" class="secondary" id="downloadQuotation">Descargar</button></div></div>
+          <div class="quotation-frame-wrap" id="quotationFrameWrap"><p>Cargando cotizaciones…</p></div>
+          <div class="quotation-navigation"><button type="button" class="secondary" id="previousQuotation">Anterior</button><button type="button" class="secondary" id="nextQuotation">Siguiente</button></div>
+        </section>
+      </div>
     </div>
   </div>
   <div class="toast hidden" id="toast"></div>
