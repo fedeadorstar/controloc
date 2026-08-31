@@ -16,6 +16,7 @@
         <button class="nav-item active" data-view="dashboard"><span>▦</span> Panel general</button>
         <p class="nav-label">ABASTECIMIENTO</p>
         <button class="nav-item" data-view="orders"><span>▤</span> Órdenes de compra</button>
+        <button class="nav-item" data-view="approvals"><span>✓</span> Aprobar órdenes <em class="nav-count" id="approvalBadge">1</em></button>
         <button class="nav-item" data-view="reports"><span>◫</span> Informes</button>
         <p class="nav-label">CONTROL</p>
         <button class="nav-item" data-view="budget"><span>◩</span> Presupuesto</button>
@@ -50,7 +51,29 @@
       <section class="view" id="orders">
         <div class="page-heading"><div><p class="eyebrow">ABASTECIMIENTO</p><h1>Órdenes de compra</h1><p>Registro, validación y monitoreo de compras vinculadas al presupuesto.</p></div><button class="primary open-order">Nueva orden</button></div>
         <div class="metrics compact"><article class="metric cyan"><span>Órdenes</span><strong id="orderCount">3</strong><small>Total registrado</small></article><article class="metric amber"><span>Pendientes</span><strong id="pendingCount">1</strong><small>Aprobación especial</small></article><article class="metric green"><span>Saldo disponible</span><strong>740 un</strong><small>Partida 03.02</small></article></div>
-        <article class="panel"><div class="panel-title"><h2>Historial de órdenes</h2><div class="filters"><input id="search" placeholder="Buscar orden o proveedor"/><select id="statusFilter"><option value="">Todos los estados</option><option>Emitida</option><option>Pendiente</option><option>Recibida</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Fecha</th><th>Obra</th><th>Proveedor</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
+        <article class="panel"><div class="panel-title"><h2>Historial de órdenes</h2><div class="filters"><input id="search" placeholder="Buscar orden o proveedor"/><select id="statusFilter"><option value="">Todos los estados</option><option>Emitida</option><option>Pendiente</option><option>Aprobada</option><option>Rechazada</option><option>Recibida</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Fecha</th><th>Obra</th><th>Proveedor</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="approvals">
+        <div class="page-heading"><div><p class="eyebrow">AUTORIZACIONES</p><h1>Aprobación de órdenes</h1><p>Revisión de solicitudes generadas que requieren autorización antes de su emisión.</p></div></div>
+        <div class="metrics compact">
+          <article class="metric amber"><span>Por revisar</span><strong id="approvalPending">1</strong><small>Esperan decisión</small></article>
+          <article class="metric green"><span>Aprobadas</span><strong id="approvalApproved">0</strong><small>Autorizadas en esta sesión</small></article>
+          <article class="metric red"><span>Rechazadas</span><strong id="approvalRejected">0</strong><small>Con observación registrada</small></article>
+        </div>
+        <div class="approval-layout">
+          <article class="panel">
+            <div class="panel-title"><h2>Solicitudes pendientes</h2><span class="panel-note">Seleccione una orden para revisar</span></div>
+            <div id="approvalList" class="approval-list"></div>
+          </article>
+          <article class="panel approval-detail" id="approvalDetail">
+            <div class="empty-state"><span>✓</span><h2>Seleccione una orden</h2><p>Aquí se mostrarán el proveedor, monto, cotizaciones y justificación.</p></div>
+          </article>
+        </div>
+        <article class="panel decision-history">
+          <div class="panel-title"><h2>Historial de decisiones</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Proveedor</th><th>Monto</th><th>Decisión</th><th>Observación</th></tr></thead><tbody id="decisionHistory"></tbody></table></div>
+        </article>
       </section>
 
       <section class="view" id="reports"><div class="page-heading"><div><p class="eyebrow">ANÁLISIS</p><h1>Informe de compras y desviaciones</h1><p>Indicadores demostrativos para apoyar decisiones de control.</p></div><button class="secondary" id="exportButton">Exportar resumen</button></div><div class="metrics"><article class="metric blue"><span>Presupuesto obra</span><strong>$1.480 MM</strong><small>APR Antihuala</small></article><article class="metric cyan"><span>Compras acumuladas</span><strong>$814 MM</strong><small>55% ejecutado</small></article><article class="metric amber"><span>Partidas en riesgo</span><strong>2</strong><small>Sobre 85% de uso</small></article><article class="metric green"><span>Órdenes conformes</span><strong>92%</strong><small>Sin observaciones</small></article></div><article class="panel"><div class="panel-title"><h2>Desviaciones por partida</h2></div><div class="table-wrap"><table><thead><tr><th>Partida</th><th>Presupuestado</th><th>Comprado</th><th>Disponible</th><th>Condición</th></tr></thead><tbody><tr><td>03.02 · Tubería PVC 110 mm</td><td>2.640 un</td><td>1.900 un</td><td>740 un</td><td><span class="status issued">Controlada</span></td></tr><tr><td>04.01 · Cemento alta resistencia</td><td>1.800 sacos</td><td>1.584 sacos</td><td>216 sacos</td><td><span class="status pending">En riesgo</span></td></tr><tr><td>02.03 · Excavación terreno normal</td><td>840 m³</td><td>546 m³</td><td>294 m³</td><td><span class="status received">Normal</span></td></tr></tbody></table></div></article></section>
