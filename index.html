@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ControlOC: prototipo académico para el control de órdenes de compra en obras." />
   <title>ControlOC | ERP Construcción</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -49,9 +50,9 @@
       </section>
 
       <section class="view" id="orders">
-        <div class="page-heading"><div><p class="eyebrow">ABASTECIMIENTO</p><h1>Órdenes de compra</h1><p>Registro, validación y monitoreo de compras vinculadas al presupuesto.</p></div><button class="primary open-order">Nueva orden</button></div>
+        <div class="page-heading"><div><p class="eyebrow">ABASTECIMIENTO</p><h1>Órdenes de compra</h1><p>Registro, validación y monitoreo de compras vinculadas al presupuesto.</p></div><div class="heading-actions"><button class="secondary" id="resetDemo">Restablecer demo</button><button class="primary open-order">Nueva orden</button></div></div>
         <div class="metrics compact"><article class="metric cyan"><span>Órdenes</span><strong id="orderCount">3</strong><small>Total registrado</small></article><article class="metric amber"><span>Pendientes</span><strong id="pendingCount">1</strong><small>Aprobación especial</small></article><article class="metric green"><span>Saldo disponible</span><strong>740 un</strong><small>Partida 03.02</small></article></div>
-        <article class="panel"><div class="panel-title"><h2>Historial de órdenes</h2><div class="filters"><input id="search" placeholder="Buscar orden o proveedor"/><select id="statusFilter"><option value="">Todos los estados</option><option>Emitida</option><option>Pendiente</option><option>Aprobada</option><option>Rechazada</option><option>Recibida</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Fecha</th><th>Obra</th><th>Proveedor</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
+        <article class="panel"><div class="panel-title"><h2>Historial de órdenes</h2><div class="filters"><input id="search" placeholder="Buscar orden o proveedor"/><select id="statusFilter"><option value="">Todos los estados</option><option>Emitida</option><option>Pendiente</option><option>Aprobada</option><option>Rechazada</option><option>Recibida</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Fecha</th><th>Obra</th><th>Proveedor</th><th>Material</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
       </section>
 
       <section class="view" id="approvals">
