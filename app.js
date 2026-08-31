@@ -11,7 +11,16 @@ function migrateOrders(source){
   const migrated=source.map(order=>{
     const copy={...order}
     if(typeof copy.overconsumption!=='boolean'){copy.overconsumption=Boolean(copy.justification);changed=true}
-    if(copy.status==='Emitida'&&!copy.decisionDate&&!copy.decisionNote){copy.status='Pendiente';changed=true}
+    if(copy.status==='Aprobada'){
+      copy.status='Emitida';copy.decision='Aprobada';changed=true
+    }else if(copy.status==='Rechazada'&&copy.decision!=='Rechazada'){
+      copy.decision='Rechazada';changed=true
+    }else if(copy.status==='Emitida'&&!copy.decision&&!!(copy.decisionDate||copy.decisionNote)){
+      copy.decision='Aprobada';changed=true
+    }else if(copy.status==='Emitida'&&copy.decision!=='Aprobada'){
+      copy.status='Pendiente';copy.decision=null;changed=true
+    }
+    if(!Object.hasOwn(copy,'decision')){copy.decision=null;changed=true}
     return copy
   })
   return {migrated,changed}
@@ -55,7 +64,7 @@ function render(){
   renderApprovals()
 }
 function renderApprovals(){
-  const pending=orders.filter(o=>o.status==='Pendiente'),approved=orders.filter(o=>o.status==='Aprobada'),rejected=orders.filter(o=>o.status==='Rechazada')
+  const pending=orders.filter(o=>o.status==='Pendiente'),approved=orders.filter(o=>o.decision==='Aprobada'),rejected=orders.filter(o=>o.decision==='Rechazada')
   document.getElementById('approvalPending').textContent=pending.length
   document.getElementById('approvalApproved').textContent=approved.length
   document.getElementById('approvalRejected').textContent=rejected.length
@@ -69,15 +78,15 @@ function renderApprovals(){
     detail.querySelector('.approve-order').addEventListener('click',()=>decide(order.id,'Aprobada'))
     detail.querySelector('.reject-order').addEventListener('click',()=>decide(order.id,'Rechazada'))
   }
-  const history=[...approved,...rejected]
-  document.getElementById('decisionHistory').innerHTML=history.length?history.map(o=>`<tr><td><strong>${safe(o.id)}</strong></td><td>${safe(o.supplier)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.status)}">${safe(o.status)}</span></td><td>${safe(o.decisionNote||'Sin observaciones')}</td></tr>`).join(''):`<tr><td colspan="5" class="table-empty">Aún no se han registrado decisiones.</td></tr>`
+  const history=orders.filter(o=>o.decision==='Aprobada'||o.decision==='Rechazada')
+  document.getElementById('decisionHistory').innerHTML=history.length?history.map(o=>`<tr><td><strong>${safe(o.id)}</strong></td><td>${safe(o.supplier)}</td><td>${money(o.amount)}</td><td><span class="status ${statusClass(o.decision)}">${safe(o.decision)}</span></td><td>${safe(o.decisionNote||'Sin observaciones')}</td></tr>`).join(''):`<tr><td colspan="5" class="table-empty">Aún no se han registrado decisiones.</td></tr>`
 }
-function decide(id,status){
+function decide(id,decision){
   const note=document.getElementById('decisionNote').value.trim()
-  if(status==='Rechazada'&&note.length<5){showToast('Ingrese una observación antes de rechazar la orden.',true);return}
-  const order=orders.find(o=>o.id===id);if(!order)return
-  order.status=status;order.decisionNote=note;order.decisionDate=new Date().toLocaleDateString('es-CL')
-  persist();selectedApproval=orders.find(o=>o.status==='Pendiente')?.id||null;render();showToast(status==='Aprobada'?'Orden aprobada y autorizada para emisión.':'Orden rechazada con la observación registrada.',status==='Rechazada')
+  if(decision==='Rechazada'&&note.length<5){showToast('Ingrese una observación de al menos cinco caracteres antes de rechazar la orden.',true);return}
+  const order=orders.find(o=>o.id===id&&o.status==='Pendiente');if(!order)return
+  order.status=decision==='Aprobada'?'Emitida':'Rechazada';order.decision=decision;order.decisionNote=note;order.decisionDate=new Date().toLocaleDateString('es-CL')
+  persist();selectedApproval=orders.find(o=>o.status==='Pendiente')?.id||null;render();showToast(decision==='Aprobada'?'Orden aprobada y emitida correctamente.':'Orden rechazada con la observación registrada.',decision==='Rechazada')
 }
 function showToast(message,error=false){const toast=document.getElementById('toast');toast.textContent=message;toast.classList.toggle('error',error);toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),4200)}
 document.getElementById('search').addEventListener('input',render)
@@ -105,7 +114,7 @@ form.addEventListener('submit',e=>{
   e.preventDefault();validate();if(submit.disabled)return
   const quantity=Number(qty.value),excess=quantity>740
   const nextNumber=Math.max(0,...orders.map(o=>Number(o.id.split('-').pop())||0))+1
-  const newOrder={id:`OC-2026-${nextNumber}`,date:new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short'}),project:document.getElementById('project').value,supplier:document.getElementById('supplier').value,material:document.getElementById('material').value,quantity,amount:quantity*Number(price.value),status:'Pendiente',quotes:Number(quotes.value),justification:justification.value.trim(),overconsumption:excess}
+  const newOrder={id:`OC-2026-${nextNumber}`,date:new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short'}),project:document.getElementById('project').value,supplier:document.getElementById('supplier').value,material:document.getElementById('material').value,quantity,amount:quantity*Number(price.value),status:'Pendiente',decision:null,quotes:Number(quotes.value),justification:justification.value.trim(),overconsumption:excess}
   orders.unshift(newOrder);selectedApproval=newOrder.id;persist();render();closeModal();form.reset();document.getElementById('material').value='Tubería PVC 110 mm';quotes.value='3';showToast('Orden enviada al módulo de aprobación.')
 })
 window.addEventListener('storage',event=>{
