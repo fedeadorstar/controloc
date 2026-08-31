@@ -273,10 +273,20 @@ function showFileErrors(element,errors){
   element.classList.toggle('hidden',!errors.length)
 }
 
-function setupDropZone(zone,input,button,onFiles){
-  button.addEventListener('click',event=>{event.stopPropagation();input.click()})
-  zone.addEventListener('click',event=>{if(event.target!==input&&event.target!==button)input.click()})
-  zone.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();input.click()}})
+function openFilePicker(input){
+  try{
+    if(typeof input.showPicker==='function'){input.showPicker();return}
+  }catch{}
+  try{input.click()}
+  catch{showToast('No fue posible abrir el selector. Presione directamente sobre Seleccionar archivos.',true)}
+}
+
+function setupDropZone(zone,input,picker,onFiles){
+  zone.addEventListener('click',event=>{
+    if(event.target===input||picker.contains(event.target))return
+    openFilePicker(input)
+  })
+  zone.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openFilePicker(input)}})
   input.addEventListener('change',()=>{onFiles([...input.files]);input.value=''})
   ;['dragenter','dragover'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.add('dragging')}))
   ;['dragleave','drop'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.remove('dragging')}))

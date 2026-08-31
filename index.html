@@ -6,7 +6,7 @@
   <meta name="description" content="ControlOC: prototipo académico para el control de órdenes de compra en obras." />
   <title>ControlOC | ERP Construcción</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -91,8 +91,8 @@
       <form id="orderForm">
         <div class="form-grid"><label>Obra<select id="project"><option>APR Antihuala</option><option>Matapolvo Itata</option></select></label><label>Partida presupuestaria<select id="budgetItem"><option>03.02 · Tubería PVC 110 mm</option></select></label><label>Material<input id="material" value="Tubería PVC 110 mm" required /></label><label>Proveedor<input id="supplier" placeholder="Ej.: Ferretería Técnica Sur" required /></label><label>Cantidad solicitada<input id="quantity" type="number" min="1" required /></label><label>Precio unitario (CLP)<input id="unitPrice" type="number" min="1" required /></label></div>
         <div class="quotation-upload" id="quotationUpload" tabindex="0" role="button" aria-controls="quotationFiles">
-          <input class="hidden" id="quotationFiles" type="file" accept="application/pdf,.pdf" multiple />
-          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones para continuar</p><button type="button" class="link-button" id="selectQuotationFiles">Seleccionar archivos</button></div>
+          <input class="file-input-accessible" id="quotationFiles" type="file" accept="application/pdf,.pdf" multiple />
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones para continuar</p><label for="quotationFiles" id="selectQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
         </div>
         <div class="quotation-count" id="quotationCount">0 de 3 cotizaciones requeridas</div>
         <div class="quotation-error hidden" id="quotationError" role="alert"></div>
@@ -110,8 +110,8 @@
       <div class="attachment-body">
         <p id="attachQuotationOrder"></p>
         <div class="quotation-upload" id="missingQuotationUpload" tabindex="0" role="button" aria-controls="missingQuotationFiles">
-          <input class="hidden" id="missingQuotationFiles" type="file" accept="application/pdf,.pdf" multiple />
-          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones reales para habilitar la revisión</p><button type="button" class="link-button" id="selectMissingQuotationFiles">Seleccionar archivos</button></div>
+          <input class="file-input-accessible" id="missingQuotationFiles" type="file" accept="application/pdf,.pdf" multiple />
+          <span class="pdf-icon">PDF</span><div><strong>Cotizaciones PDF</strong><p>Adjunte al menos 3 cotizaciones reales para habilitar la revisión</p><label for="missingQuotationFiles" id="selectMissingQuotationFiles" class="file-picker-button">Seleccionar archivos</label></div>
         </div>
         <div class="quotation-count" id="missingQuotationCount">0 de 3 cotizaciones requeridas</div>
         <div class="quotation-error hidden" id="missingQuotationError" role="alert"></div>
@@ -134,6 +134,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
